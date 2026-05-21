@@ -1,0 +1,113 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>SENTINEL-360 Smart Helmet IoT Dashboard</title>
+  <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/tabler-icons@2.39.1/iconfont/tabler-icons.min.css">
+</head>
+<body>
+  <div class="dash">
+  <h2 class="sr-only" style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0)">SENTINEL-360 Smart Helmet IoT Dashboard showing real-time sensor data, alerts, and connectivity status.</h2>
+
+  <div class="top-bar">
+    <div class="logo"><i class="ti ti-shield-check" aria-hidden="true" style="font-size:16px;vertical-align:-2px;margin-right:7px;color:var(--accent)"></i>SENTINEL-360</div>
+    <div style="display:flex;align-items:center;gap:14px">
+      <div class="status-pill"><div class="pulse-dot"></div>LIVE FEED</div>
+      <div class="timestamp" id="ts">--:--:-- UTC</div>
+    </div>
+  </div>
+
+  <div class="grid-top">
+    <div class="metric-card">
+      <div class="metric-label">TEMP</div>
+      <div class="metric-value" id="temp">37.2°</div>
+      <div class="metric-sub ok" id="temp-status">Normal range</div>
+    </div>
+    <div class="metric-card">
+      <div class="metric-label">HEART RATE</div>
+      <div class="metric-value blue" id="hr">82</div>
+      <div class="metric-sub blue">bpm</div>
+    </div>
+    <div class="metric-card">
+      <div class="metric-label">IMPACT G</div>
+      <div class="metric-value" id="impact-v">0.3</div>
+      <div class="metric-sub ok" id="impact-status">No impact</div>
+    </div>
+    <div class="metric-card">
+      <div class="metric-label">PIR ZONES</div>
+      <div class="metric-value" id="pir-v">0</div>
+      <div class="metric-sub ok" id="pir-status">All clear</div>
+    </div>
+  </div>
+
+  <div class="grid-mid">
+    <div class="panel">
+      <div class="panel-title">VITAL STREAM — HEART RATE (1 MIN)</div>
+      <div class="chart-wrap"><canvas id="hrChart" role="img" aria-label="Heart rate over the past 60 seconds">Heart rate chart</canvas></div>
+    </div>
+    <div class="panel">
+      <div class="panel-title">MOTION AXES — MPU6050</div>
+      <div class="accel-grid">
+        <div class="axis-card"><div class="axis-label">AX</div><div class="axis-val ok" id="ax">0.12</div></div>
+        <div class="axis-card"><div class="axis-label">AY</div><div class="axis-val ok" id="ay">-0.07</div></div>
+        <div class="axis-card"><div class="axis-label">AZ</div><div class="axis-val blue" id="az">9.81</div></div>
+      </div>
+      <div class="accel-grid" style="margin-top:8px">
+        <div class="axis-card"><div class="axis-label">GX</div><div class="axis-val" id="gx">1.2°</div></div>
+        <div class="axis-card"><div class="axis-label">GY</div><div class="axis-val" id="gy">-0.4°</div></div>
+        <div class="axis-card"><div class="axis-label">GZ</div><div class="axis-val" id="gz">0.8°</div></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="grid-bot">
+    <div class="panel">
+      <div class="panel-title">SENSOR STATUS</div>
+      <div class="sensor-row"><div class="sensor-name"><div class="dot dot-ok"></div>PIR Front</div><div class="sensor-val ok">Active</div></div>
+      <div class="sensor-row"><div class="sensor-name"><div class="dot dot-ok" id="pir-r-dot"></div>PIR Right</div><div class="sensor-val ok" id="pir-r-val">Active</div></div>
+      <div class="sensor-row"><div class="sensor-name"><div class="dot dot-ok" id="pir-l-dot"></div>PIR Left</div><div class="sensor-val ok" id="pir-l-val">Active</div></div>
+      <div class="sensor-row"><div class="sensor-name"><div class="dot dot-ok"></div>MPU6050</div><div class="sensor-val ok">Online</div></div>
+      <div class="sensor-row"><div class="sensor-name"><div class="dot dot-ok"></div>Thermal</div><div class="sensor-val ok">36.8 – 37.4°</div></div>
+      <div class="sensor-row"><div class="sensor-name"><div class="dot dot-warn"></div>GPS</div><div class="sensor-val warn">3D Fix</div></div>
+    </div>
+
+    <div class="panel">
+      <div class="panel-title">CONNECTIVITY</div>
+      <div class="conn-status">
+        <div class="conn-row"><div class="conn-name"><i class="ti ti-wifi" aria-hidden="true" style="font-size:15px"></i>ESP32 WiFi</div><span class="conn-badge badge-ok">RSSI -52</span></div>
+        <div class="conn-row"><div class="conn-name"><i class="ti ti-brand-telegram" aria-hidden="true" style="font-size:15px"></i>Telegram</div><span class="conn-badge badge-ok">ARMED</span></div>
+        <div class="conn-row"><div class="conn-name"><i class="ti ti-cloud" aria-hidden="true" style="font-size:15px"></i>IoT Cloud</div><span class="conn-badge badge-ok">SYNC</span></div>
+        <div class="conn-row"><div class="conn-name"><i class="ti ti-table" aria-hidden="true" style="font-size:15px"></i>G Sheets</div><span class="conn-badge badge-ok">LOGGING</span></div>
+        <div class="conn-row"><div class="conn-name"><i class="ti ti-device-mobile" aria-hidden="true" style="font-size:15px"></i>Blynk</div><span class="conn-badge badge-warn">DELAY 2s</span></div>
+      </div>
+      <div style="margin-top:12px">
+        <div class="bar-row"><div class="bar-label">Signal</div><div class="bar-track"><div class="bar-fill" style="width:78%;background:var(--accent)"></div></div><div class="bar-num ok">78%</div></div>
+        <div class="bar-row"><div class="bar-label">Battery</div><div class="bar-track"><div class="bar-fill" style="width:64%;background:var(--accent2)"></div></div><div class="bar-num blue">64%</div></div>
+        <div class="bar-row"><div class="bar-label">Uptime</div><div class="bar-track"><div class="bar-fill" style="width:100%;background:var(--accent)"></div></div><div class="bar-num ok">100%</div></div>
+      </div>
+    </div>
+
+    <div class="panel">
+      <div class="panel-title">ALERT LOG</div>
+      <div id="alert-log">
+        <div class="alert-item alert-ok"><div><div>System online — all sensors nominal</div><div class="alert-time">00:00:01</div></div></div>
+        <div class="alert-item alert-ok"><div><div>Telegram bot connected</div><div class="alert-time">00:00:04</div></div></div>
+        <div class="alert-item alert-warn"><div><div>GPS acquiring satellites...</div><div class="alert-time">00:00:07</div></div></div>
+      </div>
+    </div>
+  </div>
+
+  <div style="display:flex;gap:10px">
+    <button onclick="sendPrompt('Generate a mission report summary for SENTINEL-360 based on the current sensor readings')" style="font-size:12px;letter-spacing:0.06em">Generate mission report ↗</button>
+    <button onclick="sendPrompt('What should I improve in the SENTINEL-360 helmet IoT system?')" style="font-size:12px;letter-spacing:0.06em">Suggest improvements ↗</button>
+  </div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
+<script src="dashboard.js"></script>
+</body>
+</html>
+
